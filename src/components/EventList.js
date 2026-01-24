@@ -1,3 +1,6 @@
+'use client';
+import React, { useMemo } from 'react';
+import PropTypes from 'prop-types';
 import EventCard from './EventCard';
 import '@/styles/EventList.css';
 
@@ -12,19 +15,22 @@ function isClaimable(event, userLocation) {
 }
 
 const EventList = ({ events, focusedEvent, onCardClick, userLocation }) => {
-    const sortedEvents = [...events];
 
-    sortedEvents.sort((a, b) => {
-        if (focusedEvent) {
-            if (a.id === focusedEvent.id) return -1;
-            if (b.id === focusedEvent.id) return 1;
-        }
+    const sortedEvents = useMemo(() => {
+        const sorted = [...events];
+        sorted.sort((a, b) => {
+            if (focusedEvent) {
+                if (a.id === focusedEvent.id) return -1;
+                if (b.id === focusedEvent.id) return 1;
+            }
 
-        const aIsClaimable = isClaimable(a, userLocation);
-        const bIsClaimable = isClaimable(b, userLocation);
+            const aIsClaimable = isClaimable(a, userLocation);
+            const bIsClaimable = isClaimable(b, userLocation);
 
-        return Number(bIsClaimable) - Number(aIsClaimable);
-    });
+            return Number(bIsClaimable) - Number(aIsClaimable);
+        });
+        return sorted;
+    }, [events, focusedEvent, userLocation]);
 
 
     return (
@@ -49,6 +55,13 @@ const EventList = ({ events, focusedEvent, onCardClick, userLocation }) => {
             </div>
         </div>
     );
+};
+
+EventList.propTypes = {
+    events: PropTypes.array.isRequired,
+    focusedEvent: PropTypes.object,
+    onCardClick: PropTypes.func.isRequired,
+    userLocation: PropTypes.arrayOf(PropTypes.number)
 };
 
 export default EventList;

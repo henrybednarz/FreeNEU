@@ -1,8 +1,11 @@
 'use client';
 import { Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
+import PropTypes from 'prop-types';
 import 'leaflet/dist/leaflet.css';
+import { EVENT_TYPES } from '@/constants/eventTypes';
 
+// Fix for default markers in Leaflet with Webpack/Next.js
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
     iconRetinaUrl: require('leaflet/dist/images/marker-icon-2x.png'),
@@ -12,47 +15,28 @@ L.Icon.Default.mergeOptions({
 
 const ICON_SIZE = [75, 75]
 const ICON_ANCHOR = [38, 75]
-const eventIcon = new L.Icon({
-    iconUrl: '/assets/green_icon.png',
+
+const createIcon = (url) => new L.Icon({
+    iconUrl: url,
     iconSize: ICON_SIZE,
     iconAnchor: ICON_ANCHOR,
 });
 
-const foodIcon = new L.Icon({
-    iconUrl: '/assets/orange_icon.png',
-    iconSize: ICON_SIZE,
-    iconAnchor: ICON_ANCHOR,
-});
-
-const drinkIcon = new L.Icon({
-    iconUrl: '/assets/blue_icon.png',
-    iconSize: ICON_SIZE,
-    iconAnchor: ICON_ANCHOR,
-});
-
-const giftIcon = new L.Icon({
-    iconUrl: '/assets/purple_icon.png',
-    iconSize: ICON_SIZE,
-    iconAnchor: ICON_ANCHOR,
-});
-
-const balloonIcon = new L.Icon({
-    iconUrl: '/assets/red_icon.png',
-    iconSize: ICON_SIZE,
-    iconAnchor: ICON_ANCHOR,
-});
+const eventIcon = createIcon('/assets/green_icon.png');
+const foodIcon = createIcon('/assets/orange_icon.png');
+const drinkIcon = createIcon('/assets/blue_icon.png');
+const giftIcon = createIcon('/assets/purple_icon.png');
+const balloonIcon = createIcon('/assets/red_icon.png');
 
 const TYPE_FLAGS = {
-    "Food": foodIcon,
-    "Drink": drinkIcon,
-    "Party": balloonIcon,
-    "Gift": giftIcon,
-    "Other": eventIcon
+    [EVENT_TYPES.FOOD]: foodIcon,
+    [EVENT_TYPES.DRINK]: drinkIcon,
+    [EVENT_TYPES.EVENT]: balloonIcon,
+    [EVENT_TYPES.GIFT]: giftIcon,
+    [EVENT_TYPES.OTHER]: eventIcon
 }
 
 export default function EventPins({ events, onPinClick, focusedEvent }) {
-    const isEventFocused = (event) => focusedEvent && focusedEvent.id === event.id;
-
     return (
         <>
             {events.map((event) => (
@@ -69,3 +53,14 @@ export default function EventPins({ events, onPinClick, focusedEvent }) {
         </>
     );
 }
+
+EventPins.propTypes = {
+    events: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+        latitude: PropTypes.number.isRequired,
+        longitude: PropTypes.number.isRequired,
+        type: PropTypes.string
+    })).isRequired,
+    onPinClick: PropTypes.func.isRequired,
+    focusedEvent: PropTypes.object
+};
