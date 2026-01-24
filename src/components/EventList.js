@@ -29,19 +29,22 @@ const EventList = ({ events, focusedEvent, onCardClick, userLocation }) => {
 
     return (
         <div className="event-list-wrapper">
+            <div className="event-list-header">
+                What's Going On
+            </div>
             <div className="event-list-items">
                 {sortedEvents.length > 0 ? (
                     sortedEvents.map((event) => (
-                            <EventCard
-                                key={event.id}
-                                event={event}
-                                onClick={onCardClick}
-                                isClaimable={isClaimable(event, userLocation)}
-                                isFocused={focusedEvent && focusedEvent.id === event.id}
-                            />
+                        <EventCard
+                            key={event.id}
+                            event={event}
+                            onClick={onCardClick}
+                            isClaimable={isClaimable(event, userLocation)}
+                            isFocused={focusedEvent && focusedEvent.id === event.id}
+                        />
                     ))
                 ) : (
-                    <p>No events found.</p>
+                    <div className="event-list-no-events">lowkey nothing</div>
                 )}
             </div>
         </div>
