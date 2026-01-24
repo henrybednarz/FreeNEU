@@ -1,5 +1,6 @@
 import db from '../../utils/db.js'
 import { sendPushToAll } from '../../utils/push-notification.js'
+import { EventSchema } from '../../utils/schemas.js'
 
 const BASE_URL = process.env.BASE_URL || 'https://localhost:3000'
 
@@ -9,7 +10,17 @@ export default async function handler(req, res) {
             const eventData = await getEvent()
             return res.status(200).json(eventData)
         } else if (req.method === 'POST') {
-            const response = await postEvent(req.body)
+            // Validation
+            const validation = EventSchema.safeParse(req.body);
+            if (!validation.success) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Validation failed',
+                    errors: validation.error.format()
+                });
+            }
+
+            const response = await postEvent(validation.data)
 
             if (response.success) {
                 return res.status(201).json(response)
@@ -17,10 +28,15 @@ export default async function handler(req, res) {
                 return res.status(500).json(response)
             }
         } else if (req.method === 'PUT') {
+            // Authentication
+            const authHeader = req.headers['authorization'];
+            if (authHeader !== `Bearer ${process.env.ADMIN_SECRET}`) {
+                return res.status(401).json({ success: false, message: 'Unauthorized' }); // Unauthorized
+            }
+
             const eventId = req.body.id
             if (!eventId) {
-                console.log('id is missing')
-                return res.status(400).json({success: false, message: 'Event ID is required.'})
+                return res.status(400).json({ success: false, message: 'Event ID is required.' })
             }
             const response = await updateLastClaimed(eventId)
             if (response.success) {
@@ -29,9 +45,15 @@ export default async function handler(req, res) {
                 return res.status(500).json(response)
             }
         } else if (req.method === 'DELETE') {
-            const {id} = req.body
+            // Authentication
+            const authHeader = req.headers['authorization'];
+            if (authHeader !== `Bearer ${process.env.ADMIN_SECRET}`) {
+                return res.status(401).json({ success: false, message: 'Unauthorized' });
+            }
+
+            const { id } = req.body
             if (!id) {
-                return res.status(400).json({success: false, message: 'Event ID is required.'})
+                return res.status(400).json({ success: false, message: 'Event ID is required.' })
             }
             const query = `DELETE
                            FROM events
@@ -40,12 +62,12 @@ export default async function handler(req, res) {
             try {
                 const result = await db.query(query, values)
                 if (result.rowCount > 0) {
-                    return res.status(200).json({success: true, message: 'Event deleted successfully.'})
+                    return res.status(200).json({ success: true, message: 'Event deleted successfully.' })
                 } else {
-                    return res.status(404).json({success: false, message: 'Event not found.'})
+                    return res.status(404).json({ success: false, message: 'Event not found.' })
                 }
             } catch (error) {
-                return res.status(500).json({success: false, message: 'Database error occurred.'})
+                return res.status(500).json({ success: false, message: 'Database error occurred.' })
             }
         }
 
@@ -53,15 +75,15 @@ export default async function handler(req, res) {
         res.status(405).end(`Method ${req.method} Not Allowed`)
     } catch (err) {
         console.error('Handler error:', err)
-        console.log(err.stack)
-        return res.status(500).json({success: false, message: 'Internal server error'})
+        // Removed stack trace logging for security
+        return res.status(500).json({ success: false, message: 'Internal server error' })
     }
 }
 
 async function getEvent() {
     const query = `SELECT *
                    FROM events`
-    const {rows} = await db.query(query, [])
+    const { rows } = await db.query(query, [])
     return rows
 }
 
@@ -76,7 +98,7 @@ async function postEvent(event) {
         event.description,
         event.latitude,
         event.longitude,
-        event.last_claimed,
+        event.last_claimed || null, // Handle optional/nullable
         event.address
     ]
     try {
@@ -89,17 +111,17 @@ async function postEvent(event) {
                     title: `Free ${event.type} Spotted!`,
                     body: `${event.name} at ${event.address}`,
                     data: {
-                        eventId: event.id,
-                        url: `${BASE_URL}` // Change to auto focus selected event.
+                        eventId: insertedEvent.id, // Use inserted ID
+                        url: `${BASE_URL}`
                     }
                 })
-            return {success: true, message: 'Event saved successfully!', event: insertedEvent}
+            return { success: true, message: 'Event saved successfully!', event: insertedEvent }
         } else {
-            return {success: false, message: 'Failed to save event.'}
+            return { success: false, message: 'Failed to save event.' }
         }
     } catch (err) {
         console.error('Database error:', err)
-        return {success: false, message: 'Database error occurred.'}
+        return { success: false, message: 'Database error occurred.' }
     }
 }
 
@@ -112,12 +134,12 @@ async function updateLastClaimed(eventId) {
     try {
         const result = await db.query(query, values)
         if (result.rowCount > 0) {
-            return {success: true, message: 'Last claimed date updated successfully!'}
+            return { success: true, message: 'Last claimed date updated successfully!' }
         } else {
-            return {success: false, message: 'Event not found or failed to update.'}
+            return { success: false, message: 'Event not found or failed to update.' }
         }
     } catch (err) {
         console.error('Database error:', err)
-        return {success: false, message: 'Database error occurred.'}
+        return { success: false, message: 'Database error occurred.' }
     }
 }
