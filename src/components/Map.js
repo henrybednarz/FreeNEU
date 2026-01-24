@@ -1,6 +1,6 @@
 'use client';
 import { MapContainer, TileLayer, useMap, useMapEvents, Marker } from 'react-leaflet';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import EventPins from './EventPins';
@@ -35,9 +35,12 @@ const MapClickHandler = ({ onMapClick }) => {
 
 const UserLocationMarker = ({ position }) => {
     const map = useMap();
+    const hasCentered = useRef(false);
+
     useEffect(() => {
-        if (position) {
+        if (position && !hasCentered.current) {
             map.flyTo(position, map.getZoom());
+            hasCentered.current = true;
         }
     }, [position, map]);
 
