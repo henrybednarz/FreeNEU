@@ -43,8 +43,8 @@ async function handlePost(req, res) {
         });
     }
 
-    const { userId, subscription, name, email } = validation.data;
-    const response = await subscribePush(userId, subscription, name, email);
+    const { userId, subscription } = validation.data;
+    const response = await subscribePush(userId, subscription);
     return response.success ? res.status(200).json(response) : res.status(500).json(response);
 }
 
@@ -81,22 +81,21 @@ async function handleGet(req, res) {
     return res.status(405).end(`Method GET Not Allowed for this route (unless for VAPID key)`);
 }
 
-async function subscribePush(userId, subscription, name, email) {
+async function subscribePush(userId, subscription) {
     // Upsert based on user_id
     const query = `
-        INSERT INTO users (user_id, email, name, subscription, notifications, emails)
-        VALUES ($1, $2, $3, $4, true, false)
+        INSERT INTO users (user_id, subscription, enabled)
+        VALUES ($1, $2, true)
             ON CONFLICT (user_id) DO UPDATE
-                                       SET subscription = EXCLUDED.subscription,
-                                       notifications = true,
-                                       name = COALESCE(users.name, EXCLUDED.name),
-                                       email = COALESCE(users.email, EXCLUDED.email)
-                                       RETURNING *
+            SET enabled = true,
+                subscription = EXCLUDED.subscription
+            RETURNING *
     `;
-    // If name/email are undefined, they will be inserted as NULL (which is fine)
-    const values = [userId, email || null, name || null, JSON.stringify(subscription)];
+    const values = [userId, JSON.stringify(subscription)];
     try {
         const result = await db.query(query, values);
+        // If DO NOTHING triggered, result.rows[0] is undefined if we didn't return anything or if it didn't insert.
+        // But RETURNING * works for INSERT. If conflict, nothing returned.
         return { success: true, message: 'Push subscription saved', user: result.rows[0] };
     } catch (error) {
         console.error('Database error (subscribePush):', error);
@@ -107,7 +106,7 @@ async function subscribePush(userId, subscription, name, email) {
 async function unsubscribePush(userId) {
     const query = `
         UPDATE users 
-        SET notifications = false
+        SET enabled = false
         WHERE user_id = $1
         RETURNING *
     `;
@@ -117,7 +116,7 @@ async function unsubscribePush(userId) {
         if (result.rowCount > 0) {
             return { success: true, message: 'User unsubscribed from push notifications' };
         } else {
-            return { success: true, message: 'User not found.' }; // Considered success for idempotency often, but message says found.
+            return { success: true, message: 'User not found.' };
         }
     } catch (error) {
         console.error('Database query error (unsubscribePush):', error);
