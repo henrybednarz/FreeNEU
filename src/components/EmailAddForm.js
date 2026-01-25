@@ -1,4 +1,6 @@
+'use client';
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import '@/styles/FormCard.css';
 
 const EmailInputForm = ({ formData, onFormDataChange, onSubmitNotification, onSubmitRemoveNotification, isSubmitting }) => {
@@ -160,6 +162,17 @@ const EmailInputForm = ({ formData, onFormDataChange, onSubmitNotification, onSu
             </div>
         </div>
     );
+};
+
+EmailInputForm.propTypes = {
+    formData: PropTypes.shape({
+        name: PropTypes.string,
+        email: PropTypes.string
+    }).isRequired,
+    onFormDataChange: PropTypes.func.isRequired,
+    onSubmitNotification: PropTypes.func.isRequired,
+    onSubmitRemoveNotification: PropTypes.func.isRequired,
+    isSubmitting: PropTypes.bool
 };
 
 export default EmailInputForm;

@@ -1,5 +1,7 @@
+'use client';
 import React from 'react';
 import { motion } from 'framer-motion';
+import PropTypes from 'prop-types';
 import '@/styles/button.css';
 
 const IconButton = ({ type, onClick, isOpen = false }) => {
@@ -78,8 +80,29 @@ const IconButton = ({ type, onClick, isOpen = false }) => {
         }
     };
 
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onClick();
+        }
+    };
+
+    const ariaLabel = {
+        x: 'Close',
+        check: 'Confirm',
+        plus: isOpen ? 'Close Menu' : 'Open Menu',
+        bell: 'Notifications'
+    }[type] || type;
+
     return (
-        <div className={className} onClick={onClick}>
+        <div
+            className={className}
+            onClick={onClick}
+            role="button"
+            tabIndex={0}
+            onKeyDown={handleKeyDown}
+            aria-label={ariaLabel}
+        >
             <motion.svg
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
@@ -93,5 +116,11 @@ const IconButton = ({ type, onClick, isOpen = false }) => {
         </div>
     );
 }
+
+IconButton.propTypes = {
+    type: PropTypes.oneOf(['x', 'check', 'plus', 'bell']).isRequired,
+    onClick: PropTypes.func.isRequired,
+    isOpen: PropTypes.bool
+};
 
 export default IconButton;

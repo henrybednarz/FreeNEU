@@ -1,5 +1,7 @@
 import db from '../../utils/db.js';
 import webpush from 'web-push';
+import { SubscriptionSchema } from '../../utils/schemas.js';
+import { z } from 'zod';
 
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY;
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
@@ -31,20 +33,38 @@ export default async function handler(req, res) {
 }
 
 async function handlePost(req, res) {
-    const { email, subscription, name } = req.body;
-    if (!email || !subscription) {
-        return res.status(400).json({ success: false, message: 'Email and subscription object are required.' });
+    const validation = SubscriptionSchema.safeParse(req.body);
+
+    if (!validation.success) {
+        return res.status(400).json({
+            success: false,
+            message: 'Validation failed',
+            errors: validation.error.format()
+        });
     }
 
+    const { email, subscription, name } = validation.data;
     const response = await subscribePush(email, subscription, name);
     return response.success ? res.status(200).json(response) : res.status(500).json(response);
 }
 
 async function handleDelete(req, res) {
-    const { email } = req.body;
-    if (!email) {
-        return res.status(400).json({ success: false, message: 'Email is required.' });
+    // Validate email
+    const emailSchema = z.object({
+        email: z.string().email('Invalid email address')
+    });
+
+    const validation = emailSchema.safeParse(req.body);
+
+    if (!validation.success) {
+        return res.status(400).json({
+            success: false,
+            message: 'Validation failed',
+            errors: validation.error.format()
+        });
     }
+
+    const { email } = validation.data;
 
     const response = await unsubscribePush(email);
     return response.success ? res.status(200).json(response) : res.status(500).json(response);
@@ -94,7 +114,7 @@ async function unsubscribePush(email) {
         if (result.rowCount > 0) {
             return { success: true, message: 'User unsubscribed from push notifications' };
         } else {
-            return { success: true, message: 'User not found.' };
+            return { success: true, message: 'User not found.' }; // Considered success for idempotency often, but message says found.
         }
     } catch (error) {
         console.error('Database query error (unsubscribePush):', error);

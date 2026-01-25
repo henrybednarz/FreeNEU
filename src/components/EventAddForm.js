@@ -1,16 +1,11 @@
+'use client';
 import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import '@/styles/FormCard.css';
-
-const TYPE_COLORS = {
-    'Food': 'orange',
-    'Drink': 'blue',
-    'Event': 'red',
-    'Gift': 'purple',
-    'Other': 'green'
-};
+import { EVENT_TYPES, TYPE_COLORS } from '@/constants/eventTypes';
 
 const EventInputForm = ({ formData, onFormDataChange, onSelectLocationFromMap, onSubmit, isSubmitting }) => {
-    const eventTypes = ['Food', 'Drink', 'Event', 'Gift', 'Other'];
+    const eventTypes = Object.values(EVENT_TYPES);
     const [validationErrors, setValidationErrors] = useState({});
 
     useEffect(() => {
@@ -76,9 +71,9 @@ const EventInputForm = ({ formData, onFormDataChange, onSelectLocationFromMap, o
                             <button
                                 key={type}
                                 onClick={() => handleTypeSelect(type)}
-                                className={`type-chip type-chip-${TYPE_COLORS[type]} ${
-                                    formData.type === type ? 'chip-selected' : ''
-                                }`}
+                                className={`type-chip type-chip-${TYPE_COLORS[type]} ${formData.type === type ? 'chip-selected' : ''
+                                    }`}
+                                type="button"
                             >
                                 {type}
                             </button>
@@ -110,8 +105,11 @@ const EventInputForm = ({ formData, onFormDataChange, onSelectLocationFromMap, o
                             className="form-input"
                             placeholder="Pick location"
                         />
-                        <button onClick={handleMapSelect}
-                                className={`map-button ${formData.latitude && formData.longitude ? 'location-selected' : ''} ${validationErrors.location ? 'input-error' : ''}`}>
+                        <button
+                            onClick={handleMapSelect}
+                            className={`map-button ${formData.latitude && formData.longitude ? 'location-selected' : ''} ${validationErrors.location ? 'input-error' : ''}`}
+                            type="button"
+                        >
                             📍 Map
                         </button>
                     </div>
@@ -121,6 +119,7 @@ const EventInputForm = ({ formData, onFormDataChange, onSelectLocationFromMap, o
                         onClick={handleSubmit}
                         className="submit-button"
                         disabled={isSubmitting}
+                        type="button"
                     >
                         <div className="submit-button-pill">
                             Create Event
@@ -130,6 +129,21 @@ const EventInputForm = ({ formData, onFormDataChange, onSelectLocationFromMap, o
             </div>
         </div>
     );
+};
+
+EventInputForm.propTypes = {
+    formData: PropTypes.shape({
+        name: PropTypes.string,
+        description: PropTypes.string,
+        latitude: PropTypes.number,
+        longitude: PropTypes.number,
+        type: PropTypes.string,
+        address: PropTypes.string
+    }).isRequired,
+    onFormDataChange: PropTypes.func.isRequired,
+    onSelectLocationFromMap: PropTypes.func,
+    onSubmit: PropTypes.func.isRequired,
+    isSubmitting: PropTypes.bool
 };
 
 export default EventInputForm;

@@ -1,25 +1,30 @@
-import React, { useState, useEffect } from 'react';
+'use client';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import PropTypes from 'prop-types';
 import '@/styles/SwitchSelector.css';
 
 const SwitchSelector = ({ option1, option2, onSwitch, defaultSelected, value, setShowForm }) => {
+    const isControlled = value !== undefined;
     const [internalSelection, setInternalSelection] = useState(defaultSelected || option1);
-    const selectedOption = value !== undefined ? value : internalSelection;
+
+    const selectedOption = isControlled ? value : internalSelection;
 
     const handleSwitch = (option) => {
         if (option === selectedOption) return;
-        setInternalSelection(option);
+
+        if (!isControlled) {
+            setInternalSelection(option);
+        }
+
         if (onSwitch) {
             onSwitch(option);
         }
-        setShowForm(false);
-    };
 
-    useEffect(() => {
-        if (value !== undefined && value !== internalSelection) {
-            setInternalSelection(value);
+        if (setShowForm) {
+            setShowForm(false);
         }
-    }, [value, internalSelection]);
+    };
 
     const tweenTransition = {
         type: "tween",
@@ -32,6 +37,7 @@ const SwitchSelector = ({ option1, option2, onSwitch, defaultSelected, value, se
             <button
                 className={`switch-button ${selectedOption === option1 ? 'active' : ''}`}
                 onClick={() => handleSwitch(option1)}
+                type="button"
             >
                 <motion.span
                     className="switch-text"
@@ -51,6 +57,7 @@ const SwitchSelector = ({ option1, option2, onSwitch, defaultSelected, value, se
             <button
                 className={`switch-button ${selectedOption === option2 ? 'active' : ''}`}
                 onClick={() => handleSwitch(option2)}
+                type="button"
             >
                 <motion.span
                     className="switch-text"
@@ -69,6 +76,15 @@ const SwitchSelector = ({ option1, option2, onSwitch, defaultSelected, value, se
             </button>
         </div>
     );
+};
+
+SwitchSelector.propTypes = {
+    option1: PropTypes.string.isRequired,
+    option2: PropTypes.string.isRequired,
+    onSwitch: PropTypes.func,
+    defaultSelected: PropTypes.string,
+    value: PropTypes.string,
+    setShowForm: PropTypes.func
 };
 
 export default SwitchSelector;
