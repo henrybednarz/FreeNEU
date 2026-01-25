@@ -6,14 +6,14 @@ const MAP_VIEW = 'Map';
 const EVENT_VIEW = 'Events';
 
 export default function AppMenu({
-                                    currentView,
-                                    isEventFormOpen,
-                                    onSwitchView,
-                                    onCloseForms,
-                                    onToggleEmailForm,
-                                    onToggleEventForm,
-                                    showNotificationBtn
-                                }) {
+    currentView,
+    isEventFormOpen,
+    onSwitchView,
+    onCloseForms,
+    onToggleEmailForm,
+    onToggleEventForm,
+    showNotificationBtn
+}) {
     return (
         <div className="menu-container">
             <div

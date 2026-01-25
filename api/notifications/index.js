@@ -43,18 +43,18 @@ async function handlePost(req, res) {
         });
     }
 
-    const { email, subscription, name } = validation.data;
-    const response = await subscribePush(email, subscription, name);
+    const { userId, subscription, name, email } = validation.data;
+    const response = await subscribePush(userId, subscription, name, email);
     return response.success ? res.status(200).json(response) : res.status(500).json(response);
 }
 
 async function handleDelete(req, res) {
-    // Validate email
-    const emailSchema = z.object({
-        email: z.string().email('Invalid email address')
+    // Validate userId
+    const userSchema = z.object({
+        userId: z.string().min(1, 'User ID is required')
     });
 
-    const validation = emailSchema.safeParse(req.body);
+    const validation = userSchema.safeParse(req.body);
 
     if (!validation.success) {
         return res.status(400).json({
@@ -64,9 +64,9 @@ async function handleDelete(req, res) {
         });
     }
 
-    const { email } = validation.data;
+    const { userId } = validation.data;
 
-    const response = await unsubscribePush(email);
+    const response = await unsubscribePush(userId);
     return response.success ? res.status(200).json(response) : res.status(500).json(response);
 }
 
@@ -81,17 +81,20 @@ async function handleGet(req, res) {
     return res.status(405).end(`Method GET Not Allowed for this route (unless for VAPID key)`);
 }
 
-async function subscribePush(email, subscription, name = null) {
+async function subscribePush(userId, subscription, name, email) {
+    // Upsert based on user_id
     const query = `
-        INSERT INTO users (email, name, subscription, notifications, emails)
-        VALUES ($1, $2, $3, true, false)
-            ON CONFLICT (email) DO UPDATE
+        INSERT INTO users (user_id, email, name, subscription, notifications, emails)
+        VALUES ($1, $2, $3, $4, true, false)
+            ON CONFLICT (user_id) DO UPDATE
                                        SET subscription = EXCLUDED.subscription,
                                        notifications = true,
-                                       name = COALESCE(users.name, EXCLUDED.name)
+                                       name = COALESCE(users.name, EXCLUDED.name),
+                                       email = COALESCE(users.email, EXCLUDED.email)
                                        RETURNING *
     `;
-    const values = [email, name, JSON.stringify(subscription)];
+    // If name/email are undefined, they will be inserted as NULL (which is fine)
+    const values = [userId, email || null, name || null, JSON.stringify(subscription)];
     try {
         const result = await db.query(query, values);
         return { success: true, message: 'Push subscription saved', user: result.rows[0] };
@@ -101,14 +104,14 @@ async function subscribePush(email, subscription, name = null) {
     }
 }
 
-async function unsubscribePush(email) {
+async function unsubscribePush(userId) {
     const query = `
         UPDATE users 
         SET notifications = false
-        WHERE email = $1
+        WHERE user_id = $1
         RETURNING *
     `;
-    const values = [email];
+    const values = [userId];
     try {
         const result = await db.query(query, values);
         if (result.rowCount > 0) {

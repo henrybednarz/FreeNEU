@@ -55,14 +55,13 @@ export const useEmailForm = () => {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    email: formData.email,
-                    name: formData.name,
+                    userId: formData.userId,
                 }),
             });
             const data = await response.json();
             if (response.ok) {
-                localStorage.removeItem('userEmail');
-                localStorage.removeItem('userName');
+                localStorage.removeItem('userEmail'); // Cleanup legacy
+                localStorage.removeItem('userName');  // Cleanup legacy
                 localStorage.setItem('userNotificationsEnabled', 'false');
                 return { success: true, message: data.message };
             } else {
@@ -104,15 +103,15 @@ export const useEmailForm = () => {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
+                    userId: formData.userId,
+                    subscription,
+                    // Optional chains for legacy or future support
                     email: formData.email,
                     name: formData.name,
-                    subscription,
                 }),
             });
             const data = await response.json();
             if (response.ok) {
-                localStorage.setItem('userEmail', formData.email);
-                localStorage.setItem('userName', formData.name);
                 localStorage.setItem('userNotificationsEnabled', 'true');
                 return { success: true, message: data.message };
             } else {

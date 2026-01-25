@@ -4,7 +4,7 @@ import '@/styles/globals.css';
 import { useEvents } from '@/hooks/useEvents.js';
 import { useGeolocation } from '@/hooks/useGeoLocation.js';
 import { useNotification } from '@/hooks/useNotification.js';
-import { useEmailForm } from '@/hooks/useEmailForm.js';
+import { useNotificationManager } from '@/hooks/useNotificationManager.js';
 import { useEventForm } from '@/hooks/useEventForm.js';
 import { useViewManager } from '@/hooks/useViewManager.js';
 import { useEventStatus } from '@/hooks/useEventStatus.js';
@@ -38,18 +38,14 @@ export default function Home() {
         closeForm
     } = useEventForm();
     const {
-        showEmailForm,
-        openEmailForm,
-        closeEmailForm,
-        toggleEmailForm,
-        resetEmailForm,
-        emailFormData,
-        updateEmailForm,
-        subscribeNotification,
-        unsubscribeNotification,
-        isSubmittingNotification,
-        setIsSubmittingNotification
-    } = useEmailForm();
+        showNotificationModal,
+        openNotificationModal,
+        closeNotificationModal,
+        toggleNotificationModal,
+        subscribe,
+        unsubscribe,
+        isSubmitting: isSubmittingNotification
+    } = useNotificationManager();
     const {
         currentView,
         focusedEvent,
@@ -108,7 +104,7 @@ export default function Home() {
 
     const handleMapClick = async ({ lat, lng }) => {
         if (!isSelectingLocation) {
-            closeEmailForm();
+            closeNotificationModal();
             closeForm();
             return
         }
@@ -131,30 +127,28 @@ export default function Home() {
 
     const handleNotificationSubscribe = async (formData) => {
         if (isSubmittingNotification) { return }
-        const request = await subscribeNotification(formData);
+        const request = await subscribe(formData);
         const result = await request;
 
         if (result.success) {
-            showNotification('Email submitted successfully!', 'success');
-            closeEmailForm();
+            showNotification('Subscribed successfully!', 'success');
+            closeNotificationModal();
         } else {
             console.log(result)
             showNotification(`Couldn't subscribe ${result.message}`, 'error');
         }
-        setIsSubmittingNotification(false);
     }
 
     const handleNotificationUnsubscribe = async (formData) => {
         if (isSubmittingNotification) { return }
-        const request = await unsubscribeNotification(formData);
+        const request = await unsubscribe(formData);
         const result = await request;
         if (result.success) {
             showNotification('Unsubscribed from notifications successfully!', 'success');
-            resetEmailForm();
+            // No reset needed as form data is gone
         } else {
             showNotification(result.error, 'error');
         }
-        setIsSubmittingNotification(false);
     }
 
     const handleStillHere = async () => {
@@ -191,17 +185,17 @@ export default function Home() {
 
     const closeForms = () => {
         closeForm();
-        closeEmailForm();
+        closeNotificationModal();
     }
 
     const handleToggleForm = () => {
-        closeEmailForm();
+        closeNotificationModal();
         toggleForm();
     }
 
     const handleToggleEmailForm = () => {
         closeForm();
-        toggleEmailForm();
+        toggleNotificationModal();
     }
 
     const eventStatusProps = {
@@ -222,9 +216,7 @@ export default function Home() {
     };
 
     const emailFormProps = {
-        show: showEmailForm,
-        formData: emailFormData,
-        onChange: updateEmailForm,
+        show: showNotificationModal,
         onSubmitNotification: handleNotificationSubscribe,
         onSubmitRemoveNotification: handleNotificationUnsubscribe,
         isSubmitting: isSubmittingNotification,

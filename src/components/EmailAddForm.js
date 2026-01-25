@@ -3,8 +3,7 @@ import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import '@/styles/FormCard.css';
 
-const EmailInputForm = ({ formData, onFormDataChange, onSubmitNotification, onSubmitRemoveNotification, isSubmitting }) => {
-    const [validationErrors, setValidationErrors] = useState({});
+const EmailInputForm = ({ onSubmitNotification, onSubmitRemoveNotification, isSubmitting }) => {
     const [notificationsAllowed, setNotificationsAllowed] = useState(false);
     const [notificationsEnabled, setNotificationsEnabled] = useState(false);
     const [notificationsSupported, setNotificationsSupported] = useState(true);
@@ -24,18 +23,19 @@ const EmailInputForm = ({ formData, onFormDataChange, onSubmitNotification, onSu
         }
     }, []);
 
-    useEffect(() => {
-        setValidationErrors({});
-    }, [formData]);
-
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        onFormDataChange({ ...formData, [name]: value });
-    };
-
-    const validateEmail = (email) => {
-        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return re.test(String(email).toLowerCase());
+    // Helper to get or create a unique anonymous ID
+    const getAnonymousId = () => {
+        let uid = window.localStorage.getItem('notification_uid');
+        if (!uid) {
+            if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+                uid = crypto.randomUUID();
+            } else {
+                // Fallback for older browsers or non-secure contexts if needed, though VAPID usually requires secure context anyway.
+                uid = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            }
+            window.localStorage.setItem('notification_uid', uid);
+        }
+        return uid;
     };
 
     const handleNotificationSubscribe = async () => {
@@ -55,28 +55,27 @@ const EmailInputForm = ({ formData, onFormDataChange, onSubmitNotification, onSu
             }
         }
 
-        const newErrors = {};
-        if (!formData.name) {
-            newErrors.name = "Name is required.";
-        }
-        if (!formData.email) {
-            newErrors.email = "Email address is required.";
-        } else if (!validateEmail(formData.email)) {
-            newErrors.email = "Please enter a valid email address.";
-        }
-        setValidationErrors(newErrors);
+        // Generate anonymous credentials
+        const uid = getAnonymousId();
+        const anonymousData = {
+            userId: uid,
+            // Name/Email are now optional and not collected
+        };
 
-        if (Object.keys(newErrors).length === 0) {
-            onSubmitNotification(formData);
-            setNotificationsEnabled(true);
-            window.localStorage.setItem('userNotificationsEnabled', 'true');
-        }
+        onSubmitNotification(anonymousData);
+        setNotificationsEnabled(true);
+        window.localStorage.setItem('userNotificationsEnabled', 'true');
     }
 
     const handleNotificationUnsubscribe = async () => {
         if (!notificationsSupported) return;
 
-        onSubmitRemoveNotification(formData);
+        const uid = getAnonymousId();
+        const anonymousData = {
+            userId: uid
+        };
+
+        onSubmitRemoveNotification(anonymousData);
         setNotificationsEnabled(false);
         window.localStorage.setItem('userNotificationsEnabled', 'false');
     }
@@ -110,35 +109,7 @@ const EmailInputForm = ({ formData, onFormDataChange, onSubmitNotification, onSu
             <div className="event-input-form">
                 <div className="form-header">
                     <h3 className="form-title">Get Notified</h3>
-                    <div className="form-subtext">Sign up for email and push notifications of the latest events.</div>
-                </div>
-
-                <div className="form-group">
-                    <label className="form-label">Name</label>
-                    <input
-                        type="text"
-                        name="name"
-                        value={formData.name}
-                        disabled={notificationsEnabled}
-                        onChange={handleChange}
-                        className={`form-input ${validationErrors.name ? 'input-error' : ''}`}
-                        placeholder="Enter your full name"
-                    />
-                    {validationErrors.name && <p className="error-message">{validationErrors.name}</p>}
-                </div>
-
-                <div className="form-group">
-                    <label className="form-label">Email Address</label>
-                    <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        disabled={notificationsEnabled}
-                        onChange={handleChange}
-                        className={`form-input ${validationErrors.email ? 'input-error' : ''}`}
-                        placeholder="Enter your email address"
-                    />
-                    {validationErrors.email && <p className="error-message">{validationErrors.email}</p>}
+                    <div className="form-subtext">Enable push notifications to get updates on the latest events.</div>
                 </div>
 
                 <div className="form-group button">
@@ -165,11 +136,6 @@ const EmailInputForm = ({ formData, onFormDataChange, onSubmitNotification, onSu
 };
 
 EmailInputForm.propTypes = {
-    formData: PropTypes.shape({
-        name: PropTypes.string,
-        email: PropTypes.string
-    }).isRequired,
-    onFormDataChange: PropTypes.func.isRequired,
     onSubmitNotification: PropTypes.func.isRequired,
     onSubmitRemoveNotification: PropTypes.func.isRequired,
     isSubmitting: PropTypes.bool

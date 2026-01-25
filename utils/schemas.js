@@ -12,8 +12,9 @@ export const EventSchema = z.object({
 });
 
 export const SubscriptionSchema = z.object({
-    email: z.string().email('Invalid email address'),
+    email: z.string().email('Invalid email address').optional(),
     name: z.string().optional(),
+    userId: z.string().min(1, 'User ID is required'),
     subscription: z.object({
         endpoint: z.string().url(),
         keys: z.object({
