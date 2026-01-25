@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import '@/styles/FormCard.css';
 
-const EmailInputForm = ({ onSubmitNotification, onSubmitRemoveNotification, isSubmitting }) => {
+const NotificationAddForm = ({ onSubmitNotification, onSubmitRemoveNotification, isSubmitting }) => {
     const [notificationsAllowed, setNotificationsAllowed] = useState(false);
     const [notificationsEnabled, setNotificationsEnabled] = useState(false);
     const [notificationsSupported, setNotificationsSupported] = useState(true);
@@ -23,14 +23,13 @@ const EmailInputForm = ({ onSubmitNotification, onSubmitRemoveNotification, isSu
         }
     }, []);
 
-    // Helper to get or create a unique anonymous ID
+
     const getAnonymousId = () => {
         let uid = window.localStorage.getItem('notification_uid');
         if (!uid) {
             if (typeof crypto !== 'undefined' && crypto.randomUUID) {
                 uid = crypto.randomUUID();
             } else {
-                // Fallback for older browsers or non-secure contexts if needed, though VAPID usually requires secure context anyway.
                 uid = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
             }
             window.localStorage.setItem('notification_uid', uid);
@@ -44,7 +43,6 @@ const EmailInputForm = ({ onSubmitNotification, onSubmitRemoveNotification, isSu
             return;
         }
 
-        // Request permission if not already granted
         if (!notificationsAllowed) {
             const permission = await Notification.requestPermission();
             setNotificationsAllowed(permission === 'granted');
@@ -55,16 +53,16 @@ const EmailInputForm = ({ onSubmitNotification, onSubmitRemoveNotification, isSu
             }
         }
 
-        // Generate anonymous credentials
         const uid = getAnonymousId();
         const anonymousData = {
             userId: uid,
-            // Name/Email are now optional and not collected
         };
 
-        onSubmitNotification(anonymousData);
-        setNotificationsEnabled(true);
-        window.localStorage.setItem('userNotificationsEnabled', 'true');
+        const result = await onSubmitNotification(anonymousData);
+        if (result && result.success) {
+            setNotificationsEnabled(true);
+            window.localStorage.setItem('userNotificationsEnabled', 'true');
+        }
     }
 
     const handleNotificationUnsubscribe = async () => {
@@ -75,9 +73,11 @@ const EmailInputForm = ({ onSubmitNotification, onSubmitRemoveNotification, isSu
             userId: uid
         };
 
-        onSubmitRemoveNotification(anonymousData);
-        setNotificationsEnabled(false);
-        window.localStorage.setItem('userNotificationsEnabled', 'false');
+        const result = await onSubmitRemoveNotification(anonymousData);
+        if (result && result.success) {
+            setNotificationsEnabled(false);
+            window.localStorage.setItem('userNotificationsEnabled', 'false');
+        }
     }
 
     const isButtonDisabled = () => {
@@ -135,10 +135,10 @@ const EmailInputForm = ({ onSubmitNotification, onSubmitRemoveNotification, isSu
     );
 };
 
-EmailInputForm.propTypes = {
+NotificationAddForm.propTypes = {
     onSubmitNotification: PropTypes.func.isRequired,
     onSubmitRemoveNotification: PropTypes.func.isRequired,
     isSubmitting: PropTypes.bool
 };
 
-export default EmailInputForm;
+export default NotificationAddForm;

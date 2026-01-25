@@ -1,17 +1,27 @@
 import { defaultCache } from "@serwist/next/worker";
 import { installSerwist } from "@serwist/sw";
+import { CacheFirst } from "workbox-strategies";
 
 const customRuntimeCaching = [
     {
         matcher: ({ request, url }) => request.destination === 'image' && url.pathname.startsWith('/assets/'),
-        handler: 'CacheFirst',
-        options: {
+        handler: new CacheFirst({
             cacheName: 'icon-assets',
-            expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 Days
-            },
-        },
+            plugins: [
+                {
+                    cacheWillUpdate: async ({ response }) => {
+                        if (response && response.status === 200) {
+                            return response;
+                        }
+                        return null;
+                    },
+                },
+                {
+                    cacheDidUpdate: async ({ cacheName }) => {
+                    }
+                }
+            ],
+        }),
     },
     ...defaultCache,
 ];

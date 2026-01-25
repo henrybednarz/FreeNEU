@@ -16,6 +16,14 @@ export const useNotification = (duration = 5000) => {
         setNotification({ message, type });
     }, []);
 
+    const showSuccess = useCallback((message) => {
+        showNotification(message, 'success');
+    }, [showNotification]);
+
+    const showError = useCallback((message) => {
+        showNotification(message, 'error');
+    }, [showNotification]);
+
     const clearNotification = useCallback(() => {
         setNotification(null);
     }, []);
@@ -23,6 +31,8 @@ export const useNotification = (duration = 5000) => {
     return {
         notification,
         showNotification,
+        showSuccess,
+        showError,
         clearNotification,
     };
 };

@@ -2,13 +2,13 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import EventAddForm from "@/components/EventAddForm.js";
 import EventStatus from "@/components/EventStatus.js";
-import EmailAddForm from "@/components/EmailAddForm.js";
+import NotificationAddForm from "@/components/NotificationAddForm.js";
 import { formOverlayVariants } from '@/styles/views.js';
 
 export default function FormOverlays({
                                          eventStatusProps,
                                          eventFormProps,
-                                         emailFormProps
+                                         notificationFormProps
                                      }) {
     return (
         <>
@@ -45,16 +45,16 @@ export default function FormOverlays({
 
             <AnimatePresence>
                 <motion.div
-                    className={`form-container ${emailFormProps.show ? 'form-active' : 'form-hidden'}`}
+                    className={`form-container ${notificationFormProps.show ? 'form-active' : 'form-hidden'}`}
                     variants={formOverlayVariants}
-                    animate={emailFormProps.show ? 'active' : 'inactiveTop'}
+                    animate={notificationFormProps.show ? 'active' : 'inactiveTop'}
                 >
-                    <EmailAddForm
-                        formData={emailFormProps.formData}
-                        onFormDataChange={emailFormProps.onChange}
-                        onSubmitNotification={emailFormProps.onSubmitNotification}
-                        onSubmitRemoveNotification={emailFormProps.onSubmitRemoveNotification}
-                        isSubmitting={emailFormProps.isSubmitting}
+                    <NotificationAddForm
+                        formData={notificationFormProps.formData}
+                        onFormDataChange={notificationFormProps.onChange}
+                        onSubmitNotification={notificationFormProps.onSubmitNotification}
+                        onSubmitRemoveNotification={notificationFormProps.onSubmitRemoveNotification}
+                        isSubmitting={notificationFormProps.isSubmitting}
                     />
                 </motion.div>
             </AnimatePresence>

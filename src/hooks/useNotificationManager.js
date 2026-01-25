@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 
-export const useNotificationManager = () => {
+export const useNotificationManager = (showNotification) => {
     const [showNotificationModal, setShowNotificationModal] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -39,17 +39,21 @@ export const useNotificationManager = () => {
             const data = await response.json();
             if (response.ok) {
                 localStorage.setItem('userNotificationsEnabled', 'false');
+                if (showNotification) showNotification('Unsubscribed from notifications', 'success');
+                closeNotificationModal();
                 return { success: true, message: data.message };
             } else {
+                if (showNotification) showNotification(data.message || 'Failed to unsubscribe', 'error');
                 return { success: false, message: data.message };
             }
         } catch (error) {
+            if (showNotification) showNotification(error.message || 'Error unsubscribing', 'error');
             return { success: false, message: error };
         } finally {
             setIsSubmitting(false);
         }
 
-    }, [isSubmitting])
+    }, [isSubmitting, showNotification, closeNotificationModal])
 
     const subscribe = useCallback(async (formData) => {
         if (isSubmitting) return;
@@ -58,11 +62,13 @@ export const useNotificationManager = () => {
             const perm = await Notification.requestPermission();
             if (perm !== 'granted') {
                 setIsSubmitting(false);
+                if (showNotification) showNotification('Notification permission not granted', 'error');
                 return { success: false, message: 'Notification permission not granted' };
             }
             const vapidResp = await fetch('/api/notifications?vapid=public');
             if (!vapidResp.ok) {
                 setIsSubmitting(false);
+                if (showNotification) showNotification('Failed to fetch VAPID keys', 'error');
                 return { success: false, message: 'Failed to fetch VAPID public key' };
             }
             const vapidJson = await vapidResp.json();
@@ -86,17 +92,21 @@ export const useNotificationManager = () => {
             const data = await response.json();
             if (response.ok) {
                 localStorage.setItem('userNotificationsEnabled', 'true');
+                if (showNotification) showNotification('Subscribed to notifications', 'success');
+                closeNotificationModal();
                 return { success: true, message: data.message };
             } else {
+                if (showNotification) showNotification(data.message || 'Failed to subscribe', 'error');
                 return { success: false, message: data.message }
             }
         } catch (error) {
             console.error('Error submitting subscription:', error);
+            if (showNotification) showNotification(error.message || 'Error subscribing', 'error');
             return { success: false, message: error };
         } finally {
             setIsSubmitting(false);
         }
-    }, [isSubmitting]);
+    }, [isSubmitting, showNotification, closeNotificationModal]);
 
     return {
         showNotificationModal,

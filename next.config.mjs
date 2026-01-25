@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 const withSerwist = withSerwistInit({
     swSrc: path.join(__dirname, 'src/app/sw.js'),
     swDest: 'public/sw.js',
-    disable: process.env.NODE_ENV === 'development',
+    disable: false,
     exclude: [
         /marker-icon.*?\.png$/,
         /marker-shadow.*?\.png$/

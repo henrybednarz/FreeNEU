@@ -9,7 +9,6 @@ import { useEventForm } from '@/hooks/useEventForm.js';
 import { useViewManager } from '@/hooks/useViewManager.js';
 import { useEventStatus } from '@/hooks/useEventStatus.js';
 import { usePWAInfoCard } from "@/hooks/usePWAInfoCard";
-
 import FormOverlays from '@/components/FormOverlays.js';
 import AppMenu from '@/components/AppMenu.js';
 import ViewContainer from '@/components/ViewContainer.js';
@@ -45,7 +44,7 @@ export default function Home() {
         subscribe,
         unsubscribe,
         isSubmitting: isSubmittingNotification
-    } = useNotificationManager();
+    } = useNotificationManager(showNotification);
     const {
         currentView,
         focusedEvent,
@@ -127,28 +126,12 @@ export default function Home() {
 
     const handleNotificationSubscribe = async (formData) => {
         if (isSubmittingNotification) { return }
-        const request = await subscribe(formData);
-        const result = await request;
-
-        if (result.success) {
-            showNotification('Subscribed successfully!', 'success');
-            closeNotificationModal();
-        } else {
-            console.log(result)
-            showNotification(`Couldn't subscribe ${result.message}`, 'error');
-        }
+        return await subscribe(formData);
     }
 
     const handleNotificationUnsubscribe = async (formData) => {
         if (isSubmittingNotification) { return }
-        const request = await unsubscribe(formData);
-        const result = await request;
-        if (result.success) {
-            showNotification('Unsubscribed from notifications successfully!', 'success');
-            // No reset needed as form data is gone
-        } else {
-            showNotification(result.error, 'error');
-        }
+        return await unsubscribe(formData);
     }
 
     const handleStillHere = async () => {
@@ -215,7 +198,7 @@ export default function Home() {
         isSubmitting: isSubmitting
     };
 
-    const emailFormProps = {
+    const notificationFormProps = {
         show: showNotificationModal,
         onSubmitNotification: handleNotificationSubscribe,
         onSubmitRemoveNotification: handleNotificationUnsubscribe,
@@ -248,7 +231,7 @@ export default function Home() {
             <FormOverlays
                 eventStatusProps={eventStatusProps}
                 eventFormProps={eventFormProps}
-                emailFormProps={emailFormProps}
+                notificationFormProps={notificationFormProps}
             />
 
             <PWAOverlay
