@@ -3,6 +3,9 @@
 .pwa-container {
     width: 100%;
     height: 60%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .pwa-card {
@@ -17,61 +20,123 @@
     margin-bottom: 16px;
 }
 
-.header-text {
+.form-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-title {
     font-size: 1.5rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--font-color-dark);
-    margin: 4px;
+    margin: 0;
+    text-align: center;
 }
 
 .subtitle-text {
     font-size: 1rem;
+    line-height: 1.5;
     color: var(--font-color-dark);
-    margin-top: 8px;
-    margin-bottom: 4px;
+    margin: 0;
+    text-align: center;
+    opacity: 0.9;
 }
 
-.instruction-text {
+.divider-container {
+    width: 100%;
+    margin: 4px 0;
+}
+
+.divider-container hr {
+    border: none;
+    border-top: 1px solid var(--font-color-secondary);
+    opacity: 0.3;
+}
+
+.steps-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.instruction-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.step-number {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--main-color);
+    min-width: 20px;
+}
+
+.step-text {
     font-size: 1rem;
+    line-height: 1.5;
     color: var(--font-color-dark);
+    flex: 1;
+}
+
+.share-icon-inline {
+    vertical-align: text-bottom;
+    margin: 0 4px;
+    color: var(--main-color);
 }
 
 .home-screen-reference {
-    width: 100%;
-    background-color: lightgray;
-    justify-content: center;
+    width: 90%;
+    background-color: rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+    padding: 12px;
     display: flex;
-    border-radius: 5px;
+    justify-content: center;
 }
 
 .add-to-home-button {
-    margin: 3px;
-    width: 90%;
+    width: 100%;
     background-color: var(--bg-color);
-    border-radius: 12px;
-    padding-left: 8px;
-    padding-right: 8px;
+    border-radius: 10px;
+    padding: 10px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border: var(--font-color-secondary) 1px solid;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .add-to-home-text {
     font-size: 1rem;
-    color: #000000;
+    font-weight: 500;
+    color: black;
 }
 
-.add-to-home-icon svg {
-    width: 40px;
-    height: 40px;
+.add-to-home-icon {
+    display: flex;
+    align-items: center;
+    color: black;
 }
 
-.dismiss {
-    position: absolute;
-    bottom: 7%;
-    font-size: 0.875rem;
+.dismiss-container {
+    margin-top: 16px;
+    display: flex;
+    justify-content: center;
+}
+
+.dismiss-btn {
+    background: none;
+    border: none;
+    font-size: 0.9rem;
     color: var(--font-color-secondary);
     cursor: pointer;
-    margin-top: 4px;
+    text-decoration: underline;
+    padding: 8px;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.dismiss-btn:hover {
+    opacity: 1;
 }

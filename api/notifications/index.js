@@ -94,8 +94,6 @@ async function subscribePush(userId, subscription) {
     const values = [userId, JSON.stringify(subscription)];
     try {
         const result = await db.query(query, values);
-        // If DO NOTHING triggered, result.rows[0] is undefined if we didn't return anything or if it didn't insert.
-        // But RETURNING * works for INSERT. If conflict, nothing returned.
         return { success: true, message: 'Push subscription saved', user: result.rows[0] };
     } catch (error) {
         console.error('Database error (subscribePush):', error);
