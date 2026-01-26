@@ -53,7 +53,7 @@ const UserLocationMarker = ({ position }) => {
     );
 };
 
-export default function Map({ events, onPinClick, focusedEvent, onMapClick, userLocation }) {
+export default function Map({ events, onPinClick, focusedEvent, onMapClick, userLocation, selectedLocation }) {
     const defaultPosition = [42.3601, -71.0589];
     const initialCenter = userLocation || defaultPosition;
 
@@ -66,7 +66,7 @@ export default function Map({ events, onPinClick, focusedEvent, onMapClick, user
         >
             <TileLayer
                 url={stadiaTonerLiteUrl}
-                attribution={stadiaAttribution}
+                attribution={''}
             />
 
             {onMapClick && <MapClickHandler onMapClick={onMapClick} />}
@@ -79,6 +79,7 @@ export default function Map({ events, onPinClick, focusedEvent, onMapClick, user
                 events={events}
                 focusedEvent={focusedEvent}
                 onPinClick={onPinClick}
+                selectedLocation={selectedLocation}
             />
             {userLocation && <UserLocationMarker position={userLocation} />}
         </MapContainer>

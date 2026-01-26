@@ -13,10 +13,10 @@ const Map = dynamic(
 );
 
 export default function ViewContainer({
-                                          currentView,
-                                          mapProps,
-                                          eventListProps
-                                      }) {
+    currentView,
+    mapProps,
+    eventListProps
+}) {
     return (
         <>
             <motion.div
@@ -32,6 +32,7 @@ export default function ViewContainer({
                         onMapClick={mapProps.onMapClick}
                         isAddingEvent={mapProps.isAddingEvent}
                         userLocation={mapProps.userLocation}
+                        selectedLocation={mapProps.selectedLocation}
                     />
                 </div>
             </motion.div>

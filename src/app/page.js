@@ -107,6 +107,7 @@ export default function Home() {
             closeForm();
             return
         }
+
         await handleLocationSelected(lat, lng);
     };
 
@@ -211,7 +212,8 @@ export default function Home() {
         onPinClick: handlePinClick,
         onMapClick: handleMapClick,
         isAddingEvent: isSelectingLocation,
-        userLocation: userLocation
+        userLocation: userLocation,
+        selectedLocation: (newEventData.latitude && newEventData.longitude) ? [newEventData.latitude, newEventData.longitude] : null
     };
 
     const eventListProps = {

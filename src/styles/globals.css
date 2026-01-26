@@ -23,6 +23,13 @@ body {
     overflow: hidden;
 }
 
+@tailwind utilities;
+
+.custom-emoji-icon {
+    background: none;
+    border: none;
+}
+
 .app-container {
     position: relative;
     overflow: hidden;

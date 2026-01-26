@@ -36,7 +36,15 @@ const TYPE_FLAGS = {
     [EVENT_TYPES.OTHER]: eventIcon
 }
 
-export default function EventPins({ events, onPinClick, focusedEvent }) {
+
+const pinEmojiIcon = L.divIcon({
+    className: 'custom-emoji-icon',
+    html: '<div style="font-size: 30px;">📍</div>',
+    iconSize: [30, 30],
+    iconAnchor: [15, 30]
+});
+
+export default function EventPins({ events, onPinClick, focusedEvent, selectedLocation }) {
     return (
         <>
             {events.map((event) => (
@@ -50,6 +58,12 @@ export default function EventPins({ events, onPinClick, focusedEvent }) {
                 >
                 </Marker>
             ))}
+            {selectedLocation && (
+                <Marker
+                    position={selectedLocation}
+                    icon={pinEmojiIcon}
+                />
+            )}
         </>
     );
 }
@@ -62,5 +76,6 @@ EventPins.propTypes = {
         type: PropTypes.string
     })).isRequired,
     onPinClick: PropTypes.func.isRequired,
-    focusedEvent: PropTypes.object
+    focusedEvent: PropTypes.object,
+    selectedLocation: PropTypes.arrayOf(PropTypes.number)
 };

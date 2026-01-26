@@ -25,7 +25,6 @@ export const useEventForm = () => {
 
     const openForm = useCallback(() => {
         setShowEventForm(true);
-        setNewEventData(initialFormState);
     }, []);
 
     const closeForm = useCallback(() => {
@@ -34,10 +33,7 @@ export const useEventForm = () => {
 
     const toggleForm = useCallback(() => {
         setShowEventForm(prev => !prev);
-        if (showEventForm) {
-            setNewEventData(initialFormState);
-        }
-    }, [showEventForm]);
+    }, []);
 
     const startLocationSelection = useCallback(() => {
         setIsSelectingLocation(true);
