@@ -3,7 +3,7 @@ import db from './db.js';
 
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY;
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
-const VAPID_CONTACT = process.env.VAPID_CONTACT || 'mailto:bednarzhenry@gmail.com';
+const VAPID_CONTACT = process.env.VAPID_CONTACT || 'mailto:support@freeneu.com';
 let isVapidConfigured = false;
 
 function ensureVapid() {
@@ -18,16 +18,25 @@ function ensureVapid() {
     }
 }
 
+function parseSubscription(raw) {
+    if (typeof raw === 'string') {
+        try {
+            return JSON.parse(raw);
+        } catch {
+            return null;
+        }
+    }
+    return raw;
+}
 
-async function removeStaleSubscription(email) {
+async function removeStaleSubscription(userId) {
     try {
         await db.query(
-            `UPDATE users SET notifications = false, subscription = NULL WHERE email = $1`,
-            [email]
+            `UPDATE users SET enabled = false, subscription = NULL WHERE user_id = $1`,
+            [userId]
         );
-        console.log(`Removed stale subscription for: ${email}`);
     } catch (dbError) {
-        console.error(`Failed to remove stale subscription for ${email}:`, dbError);
+        console.error('Failed to remove stale subscription:', dbError);
     }
 }
 
@@ -37,35 +46,35 @@ export async function sendPushToAll(payload) {
     let subscribers = [];
     try {
         const result = await db.query(
-            `SELECT email, subscription FROM users WHERE notifications = true AND subscription IS NOT NULL`
+            `SELECT user_id, subscription FROM users WHERE enabled = true AND subscription IS NOT NULL`
         );
         subscribers = result.rows;
     } catch (dbError) {
-        console.error("Failed to fetch subscribers from DB:", dbError);
-        return;
-    }
-    if (subscribers.length === 0) {
-        console.log("No subscribers to send notifications to.");
+        console.error('Failed to fetch subscribers from DB:', dbError);
         return;
     }
 
+    if (subscribers.length === 0) return;
+
     const sendPromises = subscribers.map(async (user) => {
+        const subscription = parseSubscription(user.subscription);
+        if (!subscription) {
+            await removeStaleSubscription(user.user_id);
+            return { userId: user.user_id, status: 'invalid' };
+        }
         try {
-            const subscription = user.subscription
             await webpush.sendNotification(subscription, JSON.stringify(payload));
-            return { email: user.email, status: 'success' };
+            return { userId: user.user_id, status: 'success' };
         } catch (error) {
             if (error.statusCode === 410 || error.statusCode === 404) {
-                console.error(`Removing stale subscription for ${user.email}:`, error.body || error.message);
-                await removeStaleSubscription(user.email);
-                return { email: user.email, status: 'stale' };
+                await removeStaleSubscription(user.user_id);
+                return { userId: user.user_id, status: 'stale' };
             } else {
-                console.error(`Failed to send to ${user.email}:`, error.body || error.message);
-                return { email: user.email, status: 'failed' };
+                console.error('Failed to send push notification:', error.body || error.message);
+                return { userId: user.user_id, status: 'failed' };
             }
         }
     });
 
-    const results = await Promise.all(sendPromises);
-    console.log(results);
+    await Promise.all(sendPromises);
 }

@@ -9,7 +9,7 @@ const TYPE_COLORS = {
     "Other": { bg: '#ffe4e6', text: '#dc2626' }  // Red
 };
 
-const SITE_URL = process.env.SITE_URL || 'http://localhost:3000';
+const SITE_URL = process.env.SITE_URL;
 const SUBJECT_TAGLINES = [
     "Erm There's Free Stuff on Campus",
     "Free Events Right Now! Click Here",
@@ -21,6 +21,15 @@ const SUBJECT_TAGLINES = [
     "Free Stuff Alert! Check It Out"
 ]
 
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 
 function getEventTypeStyles(type) {
     const colors = TYPE_COLORS[type] || TYPE_COLORS["Other"];
@@ -62,23 +71,23 @@ function buildEmailTemplate(event) {
     const strongStyle = `font-weight: 500; color: #333333;`;
 
     const eventTypeStyle = getEventTypeStyles(event.type);
-    const eventType = event.type || 'Other';
+    const eventType = escapeHtml(event.type || 'Other');
 
     return `
-        <a href="${SITE_URL}" target="_blank" style="${linkStyle}">
+        <a href="${escapeHtml(SITE_URL)}" target="_blank" style="${linkStyle}">
             <div style="${cardStyle}">
                 <table style="${tableStyle}">
                     <tr>
                         <td style="vertical-align: top; text-align: left;">
-                            <h3 style="${titleStyle}">${event.name || 'Untitled Event'}</h3>
+                            <h3 style="${titleStyle}">${escapeHtml(event.name) || 'Untitled Event'}</h3>
                         </td>
                         <td style="vertical-align: top; text-align: right; width: 120px;">
                             <span style="${eventTypeStyle}">${eventType}</span>
                         </td>
                     </tr>
                 </table>
-                <p style="${descriptionStyle}">${event.description || 'No description available.'}</p>
-                <p style="${textStyle}"><strong style="${strongStyle}">Address:</strong> ${event.address || 'N/A'}</p>
+                <p style="${descriptionStyle}">${escapeHtml(event.description) || 'No description available.'}</p>
+                <p style="${textStyle}"><strong style="${strongStyle}">Address:</strong> ${escapeHtml(event.address) || 'N/A'}</p>
                 <p style="${textStyle}"><strong style="${strongStyle}">Last Claimed:</strong> ${formatTimestamp(event.last_claimed)}</p>
             </div>
         </a>
@@ -112,11 +121,11 @@ function createEventListTemplate(events) {
 
 function createFooter(user) {
     const footerStyle = `
-        text-align: center; 
-        font-size: 12px; 
-        color: #888888; 
-        margin-top: 24px; 
-        padding-top: 16px; 
+        text-align: center;
+        font-size: 12px;
+        color: #888888;
+        margin-top: 24px;
+        padding-top: 16px;
         border-top: 1px solid #eeeeee;
     `;
     const linkStyle = `color: #323232; text-decoration: underline;`;
@@ -131,9 +140,14 @@ function createFooter(user) {
 }
 
 export async function sendEventNotifications(resend_key) {
+    if (!SITE_URL) {
+        console.error('SITE_URL environment variable is not set. Cannot send emails.');
+        return { success: false, message: 'Server misconfiguration: SITE_URL is not set.' };
+    }
+
     const resend = new Resend(resend_key);
-    const eventQuery = 'SELECT * FROM events'; // You may want to filter this later
-    const userQuery = 'SELECT * FROM users';   // (e.g., WHERE created_at > NOW() - INTERVAL '1 day')
+    const eventQuery = 'SELECT * FROM events';
+    const userQuery = 'SELECT * FROM users';
 
     try {
         const { rows: activeEvents } = await db.query(eventQuery);
