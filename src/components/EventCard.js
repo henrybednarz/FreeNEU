@@ -1,6 +1,5 @@
 'use client';
 import React from 'react';
-import PropTypes from 'prop-types';
 import '@/styles/EventCard.css';
 import { TYPE_COLORS } from '@/constants/eventTypes';
 
@@ -36,20 +35,6 @@ const EventCard = ({ event, onClick, isFocused, isClaimable }) => {
             </p>
         </div>
     );
-};
-
-EventCard.propTypes = {
-    event: PropTypes.shape({
-        id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-        name: PropTypes.string.isRequired,
-        type: PropTypes.string,
-        description: PropTypes.string,
-        address: PropTypes.string,
-        last_claimed: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    }).isRequired,
-    onClick: PropTypes.func.isRequired,
-    isFocused: PropTypes.bool,
-    isClaimable: PropTypes.bool
 };
 
 export default React.memo(EventCard);

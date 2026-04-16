@@ -1,6 +1,5 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import '@/styles/FormCard.css';
 import { EVENT_TYPES, TYPE_COLORS } from '@/constants/eventTypes';
 
@@ -129,21 +128,6 @@ const EventInputForm = ({ formData, onFormDataChange, onSelectLocationFromMap, o
             </div>
         </div>
     );
-};
-
-EventInputForm.propTypes = {
-    formData: PropTypes.shape({
-        name: PropTypes.string,
-        description: PropTypes.string,
-        latitude: PropTypes.number,
-        longitude: PropTypes.number,
-        type: PropTypes.string,
-        address: PropTypes.string
-    }).isRequired,
-    onFormDataChange: PropTypes.func.isRequired,
-    onSelectLocationFromMap: PropTypes.func,
-    onSubmit: PropTypes.func.isRequired,
-    isSubmitting: PropTypes.bool
 };
 
 export default EventInputForm;

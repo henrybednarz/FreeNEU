@@ -1,6 +1,5 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import '@/styles/FormCard.css';
 
 const NotificationAddForm = ({ onSubmitNotification, onSubmitRemoveNotification, isSubmitting }) => {
@@ -131,12 +130,6 @@ const NotificationAddForm = ({ onSubmitNotification, onSubmitRemoveNotification,
             </div>
         </div>
     );
-};
-
-NotificationAddForm.propTypes = {
-    onSubmitNotification: PropTypes.func.isRequired,
-    onSubmitRemoveNotification: PropTypes.func.isRequired,
-    isSubmitting: PropTypes.bool
 };
 
 export default NotificationAddForm;

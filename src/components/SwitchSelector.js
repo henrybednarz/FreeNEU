@@ -1,7 +1,6 @@
 'use client';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import PropTypes from 'prop-types';
 import '@/styles/SwitchSelector.css';
 
 const SwitchSelector = ({ option1, option2, onSwitch, defaultSelected, value, setShowForm }) => {
@@ -76,15 +75,6 @@ const SwitchSelector = ({ option1, option2, onSwitch, defaultSelected, value, se
             </button>
         </div>
     );
-};
-
-SwitchSelector.propTypes = {
-    option1: PropTypes.string.isRequired,
-    option2: PropTypes.string.isRequired,
-    onSwitch: PropTypes.func,
-    defaultSelected: PropTypes.string,
-    value: PropTypes.string,
-    setShowForm: PropTypes.func
 };
 
 export default SwitchSelector;

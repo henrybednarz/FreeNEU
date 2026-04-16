@@ -1,7 +1,6 @@
 'use client';
 import { Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
-import PropTypes from 'prop-types';
 import 'leaflet/dist/leaflet.css';
 import { EVENT_TYPES } from '@/constants/eventTypes';
 
@@ -67,15 +66,3 @@ export default function EventPins({ events, onPinClick, focusedEvent, selectedLo
         </>
     );
 }
-
-EventPins.propTypes = {
-    events: PropTypes.arrayOf(PropTypes.shape({
-        id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-        latitude: PropTypes.number.isRequired,
-        longitude: PropTypes.number.isRequired,
-        type: PropTypes.string
-    })).isRequired,
-    onPinClick: PropTypes.func.isRequired,
-    focusedEvent: PropTypes.object,
-    selectedLocation: PropTypes.arrayOf(PropTypes.number)
-};
