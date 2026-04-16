@@ -1,7 +1,6 @@
 'use client';
 import React from 'react';
 import { motion } from 'framer-motion';
-import PropTypes from 'prop-types';
 import '@/styles/button.css';
 
 const IconButton = ({ type, onClick, isOpen = false }) => {
@@ -116,11 +115,5 @@ const IconButton = ({ type, onClick, isOpen = false }) => {
         </div>
     );
 }
-
-IconButton.propTypes = {
-    type: PropTypes.oneOf(['x', 'check', 'plus', 'bell']).isRequired,
-    onClick: PropTypes.func.isRequired,
-    isOpen: PropTypes.bool
-};
 
 export default IconButton;
