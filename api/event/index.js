@@ -2,7 +2,7 @@ import db from '../../utils/db.js'
 import { sendPushToAll } from '../../utils/push-notification.js'
 import { EventSchema } from '../../utils/schemas.js'
 
-const BASE_URL = process.env.BASE_URL || 'https://localhost:3000'
+const BASE_URL = process.env.BASE_URL;
 
 export default async function handler(req, res) {
     try {
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
             // Authentication
             const authHeader = req.headers['authorization'];
             if (authHeader !== `Bearer ${process.env.ADMIN_SECRET}`) {
-                return res.status(401).json({ success: false, message: 'Unauthorized' }); // Unauthorized
+                return res.status(401).json({ success: false, message: 'Unauthorized' });
             }
 
             const eventId = req.body.id
@@ -75,14 +75,12 @@ export default async function handler(req, res) {
         res.status(405).end(`Method ${req.method} Not Allowed`)
     } catch (err) {
         console.error('Handler error:', err)
-        // Removed stack trace logging for security
         return res.status(500).json({ success: false, message: 'Internal server error' })
     }
 }
 
 async function getEvent() {
-    const query = `SELECT *
-                   FROM events`
+    const query = `SELECT * FROM events ORDER BY last_claimed DESC LIMIT 100`
     const { rows } = await db.query(query, [])
     return rows
 }
@@ -98,7 +96,7 @@ async function postEvent(event) {
         event.description,
         event.latitude,
         event.longitude,
-        event.last_claimed || null, // Handle optional/nullable
+        event.last_claimed || null,
         event.address
     ]
     try {
@@ -106,15 +104,24 @@ async function postEvent(event) {
         if (result.rowCount > 0) {
             const insertedEvent = result.rows[0]
 
-            await sendPushToAll(
-                {
+            if (BASE_URL) {
+                await sendPushToAll({
                     title: `Free ${event.type} Spotted!`,
                     body: `${event.name} at ${event.address}`,
                     data: {
-                        eventId: insertedEvent.id, // Use inserted ID
-                        url: `${BASE_URL}`
+                        eventId: insertedEvent.id,
+                        url: BASE_URL
                     }
                 })
+            } else {
+                console.warn('BASE_URL is not set; push notification URLs will be missing.')
+                await sendPushToAll({
+                    title: `Free ${event.type} Spotted!`,
+                    body: `${event.name} at ${event.address}`,
+                    data: { eventId: insertedEvent.id }
+                })
+            }
+
             return { success: true, message: 'Event saved successfully!', event: insertedEvent }
         } else {
             return { success: false, message: 'Failed to save event.' }

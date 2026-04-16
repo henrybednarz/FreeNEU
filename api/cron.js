@@ -1,10 +1,24 @@
 'use server';
+import { timingSafeEqual } from 'crypto';
 import db from '../utils/db.js'
 import { sendEventNotifications } from '../utils/email.js'
 
+function safeCompare(a, b) {
+    try {
+        const aBuf = Buffer.from(a);
+        const bBuf = Buffer.from(b);
+        if (aBuf.length !== bBuf.length) return false;
+        return timingSafeEqual(aBuf, bBuf);
+    } catch {
+        return false;
+    }
+}
+
 export default async function handler(req, res) {
-    const authHeader = req.headers['authorization'];
-    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    const authHeader = req.headers['authorization'] || '';
+    const expected = `Bearer ${process.env.CRON_SECRET}`;
+
+    if (!safeCompare(authHeader, expected)) {
         return res.status(401).end('Unauthorized');
     }
 
@@ -24,10 +38,9 @@ async function removeExpiredEvents() {
 
     try {
         const result = await db.query(query, values);
-        console.log(`Deleted ${result.rowCount} expired events.`);
         return { success: true, deletedCount: result.rowCount };
     } catch (err) {
-        console.error('Database error:', err);
+        console.error('Database error during cron cleanup:', err);
         return { success: false, message: 'Database error occurred.' };
     }
 }

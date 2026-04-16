@@ -39,7 +39,6 @@ const NotificationAddForm = ({ onSubmitNotification, onSubmitRemoveNotification,
 
     const handleNotificationSubscribe = async () => {
         if (!notificationsSupported) {
-            console.log("Notifications are not supported in this browser.");
             return;
         }
 
@@ -48,7 +47,6 @@ const NotificationAddForm = ({ onSubmitNotification, onSubmitRemoveNotification,
             setNotificationsAllowed(permission === 'granted');
 
             if (permission !== 'granted') {
-                console.log("Notification permission not granted.");
                 return;
             }
         }

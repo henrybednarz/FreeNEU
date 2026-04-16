@@ -1,13 +1,14 @@
 import { z } from 'zod';
 
+const EVENT_TYPES = ['Food', 'Drink', 'Item', 'Event', 'Other'];
+
 export const EventSchema = z.object({
     name: z.string().min(1, 'Name is required'),
-    type: z.string().min(1, 'Type is required'), // Could be an enum if types are known
+    type: z.enum(EVENT_TYPES, { error: `Type must be one of: ${EVENT_TYPES.join(', ')}` }),
     description: z.string().optional(),
-    latitude: z.number({ required_error: 'Latitude is required' }),
-    longitude: z.number({ required_error: 'Longitude is required' }),
+    latitude: z.number({ required_error: 'Latitude is required' }).min(-90).max(90),
+    longitude: z.number({ required_error: 'Longitude is required' }).min(-180).max(180),
     address: z.string().min(1, 'Address is required'),
-    // last_claimed is typically handled by the server on creation, or updated separately
     last_claimed: z.string().datetime().optional().nullable(),
 });
 

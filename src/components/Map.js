@@ -13,7 +13,7 @@ const openMapAttribution = '&copy; <a href="https://www.openstreetmap.org/copyri
 
 
 const userIcon = new L.Icon({
-    iconUrl: './assets/person-icon.png',
+    iconUrl: '/assets/person-icon.png',
     iconSize: [50, 50],
     iconAnchor: [25, 25],
 });
@@ -66,7 +66,7 @@ export default function Map({ events, onPinClick, focusedEvent, onMapClick, user
         >
             <TileLayer
                 url={stadiaTonerLiteUrl}
-                attribution={''}
+                attribution={stadiaAttribution}
             />
 
             {onMapClick && <MapClickHandler onMapClick={onMapClick} />}
